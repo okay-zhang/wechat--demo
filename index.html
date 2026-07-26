@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>微信聊天列表</title>
     <style>
         * {
@@ -18,6 +18,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         .phone {
@@ -31,6 +32,37 @@
             position: relative;
             display: flex;
             flex-direction: column;
+        }
+
+        /* ---------- 手机端适配 ---------- */
+        @media (max-width: 420px) {
+            body {
+                align-items: stretch;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+            .phone {
+                border-radius: 0;
+                height: 100vh;
+                height: 100dvh;
+                width: 100%;
+                max-width: 100%;
+                box-shadow: none;
+            }
+        }
+
+        @supports (height: 100dvh) {
+            .phone {
+                height: 700px;
+            }
+            @media (max-width: 420px) {
+                .phone {
+                    height: 100dvh;
+                }
+                body {
+                    min-height: 100dvh;
+                }
+            }
         }
 
         .status-bar {
@@ -87,6 +119,18 @@
             font-size: 18px;
             color: #1a1a1a;
             cursor: default;
+            align-items: center;
+        }
+
+        .nav-icons .nav-icon-btn {
+            cursor: pointer;
+            transition: opacity 0.15s;
+            user-select: none;
+            line-height: 1;
+        }
+
+        .nav-icons .nav-icon-btn:active {
+            opacity: 0.5;
         }
 
         .chat-list {
@@ -94,6 +138,7 @@
             overflow-y: auto;
             background: #fff;
             padding: 0 16px;
+            -webkit-overflow-scrolling: touch;
         }
 
         .chat-item {
@@ -104,6 +149,7 @@
             cursor: pointer;
             position: relative;
             transition: background 0.15s;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .chat-item:active {
@@ -213,6 +259,46 @@
             display: none;
         }
 
+        .btn-wrap {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-shrink: 0;
+            padding: 8px 16px 8px;
+            background: #fff;
+            flex-wrap: wrap;
+        }
+
+        .btn-wrap .reset-btn {
+            background: #07c160;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-wrap .reset-btn:active {
+            opacity: 0.7;
+        }
+
+        .btn-wrap .clear-btn {
+            background: #fa5151;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-wrap .clear-btn:active {
+            opacity: 0.7;
+        }
+
         .tab-bar {
             background: #f7f7f7;
             display: flex;
@@ -231,6 +317,7 @@
             gap: 2px;
             cursor: default;
             padding: 0 16px;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .tab-item.active {
@@ -239,43 +326,6 @@
 
         .tab-item .tab-icon {
             font-size: 22px;
-        }
-
-        .btn-wrap {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-shrink: 0;
-            padding: 8px 16px 8px;
-            background: #fff;
-        }
-
-        .btn-wrap .reset-btn {
-            background: #07c160;
-            color: #fff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .btn-wrap .reset-btn:active {
-            opacity: 0.7;
-        }
-
-        .btn-wrap .clear-btn {
-            background: #fa5151;
-            color: #fff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .btn-wrap .clear-btn:active {
-            opacity: 0.7;
         }
 
         .toast {
@@ -293,6 +343,8 @@
             transition: opacity 0.25s;
             z-index: 10;
             text-align: center;
+            max-width: 85%;
+            word-break: break-all;
         }
 
         .toast.show {
@@ -303,11 +355,84 @@
             width: 0;
         }
 
+        /* ---------- 加号弹出菜单 ---------- */
+        .menu-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 20;
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .menu-overlay.show {
+            display: block;
+        }
+
+        .menu-panel {
+            position: absolute;
+            top: 60px;
+            right: 16px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 6px 0;
+            min-width: 160px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            animation: slideDown 0.2s ease;
+        }
+
+        .menu-panel .menu-item {
+            padding: 12px 20px;
+            font-size: 15px;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: background 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .menu-panel .menu-item:active {
+            background: #e0e0e0;
+        }
+
+        .menu-panel .menu-item:not(:last-child) {
+            border-bottom: 0.5px solid #f0f0f0;
+        }
+
+        .menu-panel .menu-item .menu-icon {
+            font-size: 18px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
         @media (max-width: 420px) {
-            .phone {
-                border-radius: 0;
-                height: 100vh;
-                width: 100%;
+            .menu-panel {
+                top: 56px;
+                right: 12px;
+                min-width: 140px;
+            }
+            .menu-panel .menu-item {
+                padding: 10px 16px;
+                font-size: 14px;
             }
         }
     </style>
@@ -327,8 +452,8 @@
                 <span class="unread-badge hidden" id="totalBadge">0</span>
             </div>
             <div class="nav-icons">
-                <span>🔍</span>
-                <span>➕</span>
+                <span class="nav-icon-btn" onclick="toggleMenu()">🔍</span>
+                <span class="nav-icon-btn" onclick="toggleMenu()">➕</span>
             </div>
         </div>
 
@@ -359,6 +484,24 @@
         </div>
 
         <div class="toast" id="toast"></div>
+
+        <!-- 加号弹出菜单 -->
+        <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()">
+            <div class="menu-panel" onclick="event.stopPropagation();">
+                <div class="menu-item" onclick="menuAction('发起群聊')">
+                    <span class="menu-icon">👥</span> 发起群聊
+                </div>
+                <div class="menu-item" onclick="menuAction('添加朋友')">
+                    <span class="menu-icon">👤</span> 添加朋友
+                </div>
+                <div class="menu-item" onclick="menuAction('扫一扫')">
+                    <span class="menu-icon">📷</span> 扫一扫
+                </div>
+                <div class="menu-item" onclick="menuAction('收付款')">
+                    <span class="menu-icon">💳</span> 收付款
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -501,14 +644,7 @@
         }
 
         function onChatClick(name) {
-            const toast = document.getElementById('toast');
-            toast.textContent = `进入「${name}」的聊天`;
-            toast.classList.add('show');
-            clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => {
-                toast.classList.remove('show');
-            }, 1200);
-
+            showToast(`进入「${name}」的聊天`);
             const chat = chats.find(c => c.name === name);
             if (chat && chat.unread > 0) {
                 chat.unread = 0;
@@ -519,27 +655,39 @@
         function clearAll() {
             chats.forEach(c => c.unread = 0);
             render();
-            const toast = document.getElementById('toast');
-            toast.textContent = '✅ 已清空所有未读消息';
-            toast.classList.add('show');
-            clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => {
-                toast.classList.remove('show');
-            }, 1200);
+            showToast('✅ 已清空所有未读消息');
         }
 
         function resetAll() {
             chats = JSON.parse(JSON.stringify(defaultChats));
             render();
+            showToast('🔄 已恢复默认数据');
+        }
+
+        function showToast(msg) {
             const toast = document.getElementById('toast');
-            toast.textContent = '🔄 已恢复默认数据';
+            toast.textContent = msg;
             toast.classList.add('show');
             clearTimeout(toast._timer);
             toast._timer = setTimeout(() => {
                 toast.classList.remove('show');
-            }, 1200);
+            }, 1400);
         }
 
+        // ---------- 加号菜单 ----------
+        function toggleMenu() {
+            const overlay = document.getElementById('menuOverlay');
+            overlay.classList.toggle('show');
+        }
+
+        function menuAction(action) {
+            toggleMenu();
+            setTimeout(() => {
+                showToast(`点击了「${action}」`);
+            }, 200);
+        }
+
+        // 点击空白处关闭菜单（已在 overlay 上绑定了 onclick）
         render();
     </script>
 
